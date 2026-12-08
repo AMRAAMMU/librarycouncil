@@ -825,6 +825,9 @@
                   <option value="B">Grade B</option>
                   <option value="C">Grade C</option>
                   <option value="D">Grade D</option>
+                  <option value="E">Grade E</option>
+                  <option value="F">Grade F</option>
+                  <option value="_">Not graded (_)</option>
                 </select>
               </div>
               <div class="grid grid-cols-2 sm:flex flex-wrap items-center gap-2 lg:flex-shrink-0">
@@ -2268,6 +2271,9 @@
               <option value="B">Grade B</option>
               <option value="C">Grade C</option>
               <option value="D">Grade D</option>
+              <option value="E">Grade E</option>
+              <option value="F">Grade F</option>
+              <option value="_">Not graded (_)</option>
             </select>
           </div>
         </div>
@@ -4130,9 +4136,10 @@
       const gradesCtx = pieEl.getContext('2d');
       if (gradesChart) gradesChart.destroy();
 
-      const gradeCounts = { 'A': 0, 'B': 0, 'C': 0, 'D': 0 };
+      const grades = ['A', 'B', 'C', 'D', 'E', 'F', '_'];
+      const gradeCounts = Object.fromEntries(grades.map(grade => [grade, 0]));
       (dbState.libraries || []).forEach(l => {
-        const g = (l.grade || 'D').toUpperCase();
+        const g = normalizeLibraryGrade(l.grade, 'D');
         if (gradeCounts[g] !== undefined) gradeCounts[g]++;
         else gradeCounts['D']++;
       });
@@ -4140,10 +4147,10 @@
       gradesChart = new Chart(gradesCtx, {
         type: 'doughnut',
         data: {
-          labels: ['Grade A', 'Grade B', 'Grade C', 'Grade D'],
+          labels: grades.map(grade => grade === '_' ? 'Not graded' : `Grade ${grade}`),
           datasets: [{
-            data: [gradeCounts['A'], gradeCounts['B'], gradeCounts['C'], gradeCounts['D']],
-            backgroundColor: ['#10b981', '#06b6d4', '#f59e0b', '#94a3b8'],
+            data: grades.map(grade => gradeCounts[grade]),
+            backgroundColor: ['#10b981', '#06b6d4', '#f59e0b', '#94a3b8', '#8b5cf6', '#ef4444', '#64748b'],
             borderWidth: 2,
             borderColor: '#ffffff'
           }]
@@ -4215,6 +4222,13 @@
       return String(h || '').trim().toLowerCase().replace(/[\s_\.\-\/\(\)]+/g, '');
     }
 
+    function normalizeLibraryGrade(value, fallback = 'A') {
+      const grade = String(value || '').trim().toUpperCase();
+      if (/^[A-F]$/.test(grade) || grade === '_') return grade;
+      const labeledGrade = grade.match(/\b([A-F])\b/);
+      return labeledGrade ? labeledGrade[1] : fallback;
+    }
+
     function mapLibraryExcelRow(raw) {
       const norm = {};
       for (const k of Object.keys(raw)) {
@@ -4240,12 +4254,7 @@
       const gradeKeys = ['grade', 'gradation', 'ഗ്രേഡ്', 'ഗ്രേഡേഷൻ', 'തരം'];
       for (const k of gradeKeys) {
         if (norm[k]) {
-          const g = norm[k].toUpperCase();
-          if (['A', 'B', 'C', 'D'].includes(g)) grade = g;
-          else if (g.includes('A')) grade = 'A';
-          else if (g.includes('B')) grade = 'B';
-          else if (g.includes('C')) grade = 'C';
-          else if (g.includes('D')) grade = 'D';
+          grade = normalizeLibraryGrade(norm[k]);
           break;
         }
       }
@@ -4411,12 +4420,7 @@
 
           if (field && field !== 'sl') {
             if (field === 'grade') {
-              const g = val.toUpperCase();
-              if (['A', 'B', 'C', 'D'].includes(g)) item.grade = g;
-              else if (g.includes('A')) item.grade = 'A';
-              else if (g.includes('B')) item.grade = 'B';
-              else if (g.includes('C')) item.grade = 'C';
-              else if (g.includes('D')) item.grade = 'D';
+              item.grade = normalizeLibraryGrade(val, item.grade);
             } else {
               item[field] = val;
             }
@@ -4516,7 +4520,10 @@
               <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ${
                 lib.grade === 'A' ? 'bg-emerald-100 text-emerald-800' :
                 lib.grade === 'B' ? 'bg-cyan-100 text-cyan-800' :
-                lib.grade === 'C' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'
+                lib.grade === 'C' ? 'bg-amber-100 text-amber-800' :
+                lib.grade === 'D' ? 'bg-blue-100 text-blue-800' :
+                lib.grade === 'E' ? 'bg-violet-100 text-violet-800' :
+                lib.grade === 'F' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700'
               }">Grade ${escapeHtml(lib.grade)}</span>
             </td>
             <td class="p-2.5 text-slate-700">${escapeHtml(lib.secretary) || '—'}</td>
@@ -4553,7 +4560,7 @@
           const records = pendingImportLibraries.map(lib => ({
             code: lib.code,
             name: lib.name || 'ലൈബ്രറി (Library)',
-            grade: ['A', 'B', 'C', 'D'].includes(lib.grade) ? lib.grade : 'A',
+            grade: normalizeLibraryGrade(lib.grade),
             address: lib.address || '',
             secretary: lib.secretary || '',
             phone: lib.phone || '',
@@ -4583,7 +4590,7 @@
           showToast(`${count} ലൈബ്രറികളുടെ വിവരങ്ങൾ Supabase-ൽ വിജയകരമായി ചേർത്തു!`, 'success');
         } else {
           pendingImportLibraries.forEach(lib => {
-            const grade = ['A', 'B', 'C', 'D'].includes(lib.grade) ? lib.grade : 'A';
+            const grade = normalizeLibraryGrade(lib.grade);
             const item = {
               code: lib.code,
               name: lib.name || 'ലൈബ്രറി (Library)',
@@ -4667,7 +4674,10 @@
               <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold ${
                 lib.grade === 'A' ? 'bg-emerald-100 text-emerald-800' :
                 lib.grade === 'B' ? 'bg-cyan-100 text-cyan-800' :
-                lib.grade === 'C' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'
+                lib.grade === 'C' ? 'bg-amber-100 text-amber-800' :
+                lib.grade === 'D' ? 'bg-blue-100 text-blue-800' :
+                lib.grade === 'E' ? 'bg-violet-100 text-violet-800' :
+                lib.grade === 'F' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700'
               }">Grade ${escapeHtml(lib.grade)}</span>
             </td>
             <td data-label="സെക്രട്ടറിയുടെ പേര്" class="p-3.5 text-xs font-medium text-slate-800">${escapeHtml(lib.secretary) || '—'}</td>
@@ -10402,7 +10412,7 @@ window.generateFilesPDF = async function() {
             id: ensureUuid(l.id),
             code: String(l.code || '').trim(),
             name: String(l.name || '').trim(),
-            grade: ['A', 'B', 'C', 'D'].includes(l.grade) ? l.grade : 'D',
+            grade: normalizeLibraryGrade(l.grade, 'D'),
             address: l.address || '',
             secretary: l.secretary || '',
             phone: l.phone || '',

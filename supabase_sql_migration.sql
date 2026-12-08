@@ -54,7 +54,7 @@ create table if not exists public.libraries (
   id uuid primary key default uuid_generate_v4(),
   code text not null unique,
   name text not null,
-  grade text not null check (grade in ('A', 'B', 'C', 'D')),
+  grade text not null check (grade in ('A', 'B', 'C', 'D', 'E', 'F', '_')),
   address text default '',
   secretary text default '',
   phone text default '',
@@ -63,6 +63,10 @@ create table if not exists public.libraries (
   created_at timestamp with time zone default timezone('utc'::text, now()) not null,
   updated_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
+
+alter table public.libraries drop constraint if exists libraries_grade_check;
+alter table public.libraries
+  add constraint libraries_grade_check check (grade in ('A', 'B', 'C', 'D', 'E', 'F', '_'));
 
 alter table public.libraries add column if not exists lib_phone text default '';
 

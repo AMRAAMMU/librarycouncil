@@ -6,8 +6,8 @@ A bilingual (**Malayalam + English**) administrative, accounting, general ledger
 
 ## Core Modules
 
-1. **Dashboard (`ഡാഷ്‌ബോർഡ്`)** — Live KPI cards (Affiliated Libraries, Active Schemes, Total Income, Total Expense, Closing Balance with Cash/Bank split, Grant Utilization), Income vs. Expense bar chart, Grade (`A`–`D`) doughnut chart, and recent voucher feed.
-2. **Library Management (`ലൈബ്രറി മാനേജ്‌മെന്റ്`)** — Directory of affiliated libraries with unique registration codes (`LIB-...`), grade (`A`, `B`, `C`, `D`), secretary contact details, and inspection remarks.
+1. **Dashboard (`ഡാഷ്‌ബോർഡ്`)** — Live KPI cards (Affiliated Libraries, Active Schemes, Total Income, Total Expense, Closing Balance with Cash/Bank split, Grant Utilization), Income vs. Expense bar chart, Grade (`A`–`F` and ungraded) doughnut chart, and recent voucher feed.
+2. **Library Management (`ലൈബ്രറി മാനേജ്‌മെന്റ്`)** — Directory of affiliated libraries with unique registration codes (`LIB-...`), grade (`A`–`F`, or `_` for ungraded), secretary contact details, and inspection remarks.
 3. **Schemes & Grants (`പദ്ധതികളും ഗ്രാൻഡുകളും`)** — Grant allocation vs. disbursement tracking (`Active`, `Completed`, `Planning`) with beneficiary lists and utilization progress bars.
 4. **Cash Book (`ക്യാഷ് ബുക്ക്`)** — Dual-account (`Cash in Hand` & `Cash in Bank`) accounting with Opening Balance configuration, Income/Receipt & Expense/Voucher entries, automated **Daily Opening (`B/F`)** and **Daily Closing (`C/F`)** audit rows, and official printable Money Receipts.
 5. **General Ledger (`ജനറൽ ലെഡ്ജർ`)** — Account-head-wise Credit/Debit statement with date-range filtering and running balance (`Cr`/`Dr`).
@@ -39,6 +39,7 @@ A bilingual (**Malayalam + English**) administrative, accounting, general ledger
 2. **Run the SQL Schema Migration**
    - Open **SQL Editor** -> **New Query** in your Supabase Dashboard.
    - Paste the entire contents of `supabase_sql_migration.sql` and click **Run**.
+   - Re-run this migration after schema updates; it updates the library grade constraint to allow `A`–`F` and `_` (ungraded).
    - This creates `council_opening_balance`, `libraries`, `schemes`, `cashbook`, and `documents`, attaches `updated_at` triggers, enables Realtime sync, and locks Row Level Security (RLS) strictly to signed-in staff (`authenticated`).
 
 3. **Create Staff Login Accounts (Required for Cloud Read/Write)**
